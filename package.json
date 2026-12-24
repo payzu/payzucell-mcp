@@ -1,0 +1,49 @@
+{
+  "name": "payzucell-mcp",
+  "version": "0.2.0",
+  "description": "MCP server for the PayzuCell API: mobile lines, plans, SIMs and eSIMs, charges, invoices, wallet and webhooks.",
+  "type": "module",
+  "bin": {
+    "payzucell-mcp": "dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "payzucell",
+    "mvno",
+    "telecom",
+    "esim"
+  ],
+  "homepage": "https://docs.payzucell.com.br/docs/cell/sobre",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "axios": "^1.23.0",
+    "envalid": "^8.1.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs src/index.ts",
+    "start": "node dist/index.js",
+    "test": "node test/smoke.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.6.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/payzu/payzucell-mcp.git"
+  }
+}

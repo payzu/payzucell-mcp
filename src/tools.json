@@ -1,0 +1,2148 @@
+[
+ {
+  "name": "account_get",
+  "title": "Consultar a identidade da chave",
+  "description": "Consultar a identidade da chave. Doc: https://docs.payzucell.com.br/api/cell/get-me",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/account",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "plans_list",
+  "title": "Listar os planos à venda",
+  "description": "Listar os planos à venda. Doc: https://docs.payzucell.com.br/api/cell/list-plans",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/plans",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "plans_get",
+  "title": "Consultar um plano à venda",
+  "description": "Consultar um plano à venda. Doc: https://docs.payzucell.com.br/api/cell/get-plan",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/plans/{planId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "planId": {
+     "type": "string",
+     "description": "ID do plano."
+    }
+   },
+   "required": [
+    "planId"
+   ]
+  }
+ },
+ {
+  "name": "area_codes_list",
+  "title": "Listar os DDDs",
+  "description": "Listar os DDDs. Doc: https://docs.payzucell.com.br/api/cell/list-area-codes",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/areacodes",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "activations_create",
+  "title": "Pedir uma linha nova",
+  "description": "Pedir uma linha nova. Doc: https://docs.payzucell.com.br/api/cell/create-activation",
+  "hint": "change",
+  "method": "post",
+  "path": "/v1/activations",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do pedido para quem chama; volta como veio. Repetido com o mesmo corpo devolve o existente; com outro corpo responde 409 PZC004."
+    },
+    "plan_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "ID do plano escolhido."
+    },
+    "area_code": {
+     "type": "string",
+     "pattern": "^[1-9]{2}$",
+     "description": "DDD do número novo."
+    },
+    "sim": {
+     "type": "object",
+     "description": "Chip da linha. Em physical, vai o iccid de um chip livre no ambiente da chave. Em esim, o perfil sai do estoque."
+    },
+    "channel": {
+     "type": "string",
+     "enum": [
+      "pix",
+      "boleto",
+      "balance"
+     ],
+     "default": "pix",
+     "description": "Meio de pagamento da ativação. Com pix, a API gera o Pix. Com balance, o saldo da carteira da empresa no ambiente da chave paga na hora."
+    },
+    "nickname": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 40,
+     "description": "Apelido da linha, sem caractere de controle. Os espaços das pontas não contam no tamanho. Nulo ou texto vazio tira o apelido."
+    },
+    "cost_center_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Centro de custo em que a linha entra, criado em POST /v1/costcenters no ambiente da chave."
+    },
+    "group_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Grupo de linhas em que a linha entra, criado em POST /v1/lines/groups no ambiente da chave."
+    }
+   },
+   "required": [
+    "plan_id",
+    "area_code",
+    "sim",
+    "external_id"
+   ]
+  }
+ },
+ {
+  "name": "activations_get",
+  "title": "Acompanhar a compra de uma linha",
+  "description": "Acompanhar a compra de uma linha. Doc: https://docs.payzucell.com.br/api/cell/get-activation",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/activations/{activationId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "activationId": {
+     "type": "string",
+     "description": "ID da ativação, de POST /v1/activations."
+    }
+   },
+   "required": [
+    "activationId"
+   ]
+  }
+ },
+ {
+  "name": "lines_list",
+  "title": "Listar as linhas",
+  "description": "Listar as linhas. Doc: https://docs.payzucell.com.br/api/cell/list-lines",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/lines",
+  "query": [
+   "cursor",
+   "limit",
+   "status",
+   "plan_id",
+   "customer_id",
+   "cost_center_id",
+   "group_id",
+   "created_at_from",
+   "created_at_to",
+   "activated_at_from",
+   "activated_at_to",
+   "canceled_at_from",
+   "canceled_at_to",
+   "sort_direction"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "status": {
+     "type": "string",
+     "description": "Filtra pela situação; várias separadas por vírgula, como active,blocked."
+    },
+    "plan_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Filtra pelo plano atual."
+    },
+    "customer_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Filtra por titular."
+    },
+    "cost_center_id": {
+     "type": "string",
+     "description": "Filtra pelo centro de custo; vários separados por vírgula. none traz as linhas sem centro de custo."
+    },
+    "group_id": {
+     "type": "string",
+     "description": "Filtra pelo grupo de linhas; vários separados por vírgula. none traz as linhas sem grupo."
+    },
+    "created_at_from": {
+     "type": "string",
+     "format": "date-time",
+     "description": "Criadas a partir deste instante, inclusive."
+    },
+    "created_at_to": {
+     "type": "string",
+     "format": "date-time",
+     "description": "Criadas até este instante, inclusive."
+    },
+    "activated_at_from": {
+     "type": "string",
+     "format": "date-time",
+     "description": "Ativadas a partir deste instante, inclusive."
+    },
+    "activated_at_to": {
+     "type": "string",
+     "format": "date-time",
+     "description": "Ativadas até este instante, inclusive."
+    },
+    "canceled_at_from": {
+     "type": "string",
+     "format": "date-time",
+     "description": "Canceladas a partir deste instante, inclusive."
+    },
+    "canceled_at_to": {
+     "type": "string",
+     "format": "date-time",
+     "description": "Canceladas até este instante, inclusive."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Ordem por created_at e id. Sem o parâmetro, vale desc, da mais nova para a mais antiga. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    }
+   }
+  }
+ },
+ {
+  "name": "lines_search",
+  "title": "Buscar uma linha pelo número ou pelo ICCID",
+  "description": "Buscar uma linha pelo número ou pelo ICCID. Doc: https://docs.payzucell.com.br/api/cell/search-lines",
+  "hint": "read",
+  "method": "post",
+  "path": "/v1/lines/search",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Ordem da lista. Sem o parâmetro, vale desc, do mais novo para o mais antigo. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    },
+    "msisdn": {
+     "type": "string",
+     "pattern": "^55[1-9]{2}\\d{8,9}$",
+     "description": "Número inteiro da linha, com 55 e DDD."
+    },
+    "iccid": {
+     "type": "string",
+     "pattern": "^\\d{19,20}$",
+     "description": "ICCID inteiro do chip."
+    }
+   }
+  }
+ },
+ {
+  "name": "lines_get",
+  "title": "Consultar uma linha",
+  "description": "Consultar uma linha. Doc: https://docs.payzucell.com.br/api/cell/get-line",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/lines/{lineId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    }
+   },
+   "required": [
+    "lineId"
+   ]
+  }
+ },
+ {
+  "name": "lines_balance",
+  "title": "Consultar o saldo de uma linha",
+  "description": "Consultar o saldo de uma linha. Doc: https://docs.payzucell.com.br/api/cell/get-line-balance",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/lines/{lineId}/balance",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    }
+   },
+   "required": [
+    "lineId"
+   ]
+  }
+ },
+ {
+  "name": "lines_consumption",
+  "title": "Consultar o consumo de uma linha",
+  "description": "Consultar o consumo de uma linha. Doc: https://docs.payzucell.com.br/api/cell/get-line-consumption",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/lines/{lineId}/consumption",
+  "query": [
+   "reference_month"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "reference_month": {
+     "type": "string",
+     "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+     "description": "Mês, como 2026-12."
+    }
+   },
+   "required": [
+    "lineId"
+   ]
+  }
+ },
+ {
+  "name": "lines_biometry",
+  "title": "Consultar a biometria de uma linha",
+  "description": "Consultar a biometria de uma linha. Doc: https://docs.payzucell.com.br/api/cell/get-line-biometry",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/lines/{lineId}/biometry",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    }
+   },
+   "required": [
+    "lineId"
+   ]
+  }
+ },
+ {
+  "name": "lines_update",
+  "title": "Alterar uma linha",
+  "description": "Alterar uma linha. Doc: https://docs.payzucell.com.br/api/cell/update-line",
+  "hint": "change",
+  "method": "patch",
+  "path": "/v1/lines/{lineId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "nickname": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 40,
+     "description": "Apelido da linha, sem caractere de controle. Os espaços das pontas não contam no tamanho. Nulo ou texto vazio tira o apelido."
+    },
+    "cost_center_id": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "minLength": 1,
+     "description": "Centro de custo da empresa para a linha; nulo tira a linha do centro de custo."
+    },
+    "group_id": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "minLength": 1,
+     "description": "Grupo de linhas da empresa para a linha; nulo tira a linha do grupo."
+    },
+    "next_plan_id": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "minLength": 1,
+     "description": "Plano que entra na próxima renovação, sem cobrança agora; nulo desfaz o agendamento, e o plano atual também."
+    }
+   },
+   "required": [
+    "lineId"
+   ]
+  }
+ },
+ {
+  "name": "lines_renew",
+  "title": "Renovar ou reativar uma linha",
+  "description": "Renovar ou reativar uma linha. Doc: https://docs.payzucell.com.br/api/cell/renew-line",
+  "hint": "change",
+  "method": "post",
+  "path": "/v1/lines/{lineId}/renewals",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "channel": {
+     "type": "string",
+     "enum": [
+      "pix",
+      "balance"
+     ],
+     "default": "pix",
+     "description": "Meio de pagamento. Com pix, a API gera o Pix da cobrança ou devolve o Pix ainda aberto. Com balance, o saldo da carteira da empresa no ambiente da chave paga na hora."
+    },
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do pedido para quem chama; volta como veio. Repetido com o mesmo corpo devolve a cobrança já criada, sem cobrar de novo; com outro corpo responde 409 PZC004."
+    }
+   },
+   "required": [
+    "lineId",
+    "external_id"
+   ]
+  }
+ },
+ {
+  "name": "lines_change_plan",
+  "title": "Trocar o plano de uma linha",
+  "description": "Trocar o plano de uma linha. Doc: https://docs.payzucell.com.br/api/cell/change-line-plan",
+  "hint": "change",
+  "method": "post",
+  "path": "/v1/lines/{lineId}/plans",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "plan_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "ID do plano novo, de GET /v1/plans."
+    },
+    "channel": {
+     "type": "string",
+     "enum": [
+      "pix",
+      "balance"
+     ],
+     "default": "pix",
+     "description": "Meio de pagamento. Com pix, a API gera o Pix da cobrança ou devolve o Pix ainda aberto. Com balance, o saldo da carteira da empresa no ambiente da chave paga na hora."
+    },
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do pedido para quem chama; volta como veio. Repetido com o mesmo corpo devolve a cobrança já criada, sem cobrar de novo; com outro corpo responde 409 PZC004."
+    }
+   },
+   "required": [
+    "lineId",
+    "plan_id",
+    "external_id"
+   ]
+  }
+ },
+ {
+  "name": "lines_block",
+  "title": "Bloquear uma linha",
+  "description": "Bloquear uma linha. Doc: https://docs.payzucell.com.br/api/cell/block-line",
+  "hint": "change",
+  "method": "post",
+  "path": "/v1/lines/{lineId}/blocks",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "restriction": {
+     "type": "object",
+     "default": {
+      "kind": "total"
+     },
+     "properties": {
+      "kind": {
+       "type": "string",
+       "enum": [
+        "total"
+       ],
+       "description": "Tipo de bloqueio."
+      }
+     },
+     "required": [
+      "kind"
+     ],
+     "description": "Bloqueio da linha toda, para perda ou roubo."
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 300,
+     "description": "Motivo registrado."
+    },
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do pedido para quem chama; volta como veio. Repetido com o mesmo corpo devolve o existente; com outro corpo responde 409 PZC004."
+    }
+   },
+   "required": [
+    "lineId",
+    "reason",
+    "external_id"
+   ]
+  }
+ },
+ {
+  "name": "lines_unblock",
+  "title": "Desbloquear uma linha",
+  "description": "Desbloquear uma linha. Doc: https://docs.payzucell.com.br/api/cell/unblock-line",
+  "hint": "change",
+  "method": "delete",
+  "path": "/v1/lines/{lineId}/block",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    }
+   },
+   "required": [
+    "lineId"
+   ]
+  }
+ },
+ {
+  "name": "lines_cancel",
+  "title": "Cancelar uma linha",
+  "description": "Cancelar uma linha. Doc: https://docs.payzucell.com.br/api/cell/cancel-line",
+  "hint": "change",
+  "method": "post",
+  "path": "/v1/lines/{lineId}/cancellations",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 300,
+     "description": "Motivo registrado."
+    },
+    "timing": {
+     "type": "string",
+     "enum": [
+      "now",
+      "next_cycle"
+     ],
+     "default": "now",
+     "description": "Quando o cancelamento vale. Em now, a linha é cancelada agora. Em next_cycle, o cancelamento fica agendado para o fim do ciclo atual, sem renovar."
+    },
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do pedido para quem chama; volta como veio. Repetido com o mesmo corpo devolve o existente; com outro corpo responde 409 PZC004."
+    }
+   },
+   "required": [
+    "lineId",
+    "reason",
+    "external_id"
+   ]
+  }
+ },
+ {
+  "name": "lines_undo_cancellation",
+  "title": "Desfazer o cancelamento agendado de uma linha",
+  "description": "Desfazer o cancelamento agendado de uma linha. Doc: https://docs.payzucell.com.br/api/cell/undo-line-scheduled-cancellation",
+  "hint": "change",
+  "method": "delete",
+  "path": "/v1/lines/{lineId}/cancellation",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    }
+   },
+   "required": [
+    "lineId"
+   ]
+  }
+ },
+ {
+  "name": "lines_replace_sim",
+  "title": "Trocar o chip de uma ativação recusada",
+  "description": "Trocar o chip de uma ativação recusada. Doc: https://docs.payzucell.com.br/api/cell/replace-line-sim",
+  "hint": "change",
+  "method": "post",
+  "path": "/v1/lines/{lineId}/sims/replacements",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "iccid": {
+     "type": "string",
+     "pattern": "^\\d{19,20}$",
+     "description": "ICCID do chip físico novo."
+    }
+   },
+   "required": [
+    "lineId",
+    "iccid"
+   ]
+  }
+ },
+ {
+  "name": "lines_security_code",
+  "title": "Pedir o código de segurança de uma linha",
+  "description": "Pedir o código de segurança de uma linha. Doc: https://docs.payzucell.com.br/api/cell/create-line-security-code",
+  "hint": "add",
+  "method": "post",
+  "path": "/v1/lines/{lineId}/security/codes",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "sim_swap",
+      "esim",
+      "port_in"
+     ],
+     "description": "Operação que o código libera. sim_swap é a troca de chip, esim é o download do eSIM e port_in é o pedido de portabilidade."
+    }
+   },
+   "required": [
+    "lineId",
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "lines_esim",
+  "title": "Baixar o eSIM de uma linha",
+  "description": "Baixar o eSIM de uma linha. Doc: https://docs.payzucell.com.br/api/cell/get-line-esim",
+  "hint": "change",
+  "localOnly": true,
+  "method": "post",
+  "path": "/v1/lines/{lineId}/esim/downloads",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "security_code": {
+     "type": "string",
+     "pattern": "^\\d{6}$",
+     "description": "Código de segurança (action esim), enviado ao e-mail da conta da empresa por POST /v1/lines/{lineId}/security/codes."
+    }
+   },
+   "required": [
+    "lineId",
+    "security_code"
+   ]
+  }
+ },
+ {
+  "name": "lines_swap_sim",
+  "title": "Trocar o chip de uma linha",
+  "description": "Trocar o chip de uma linha. Doc: https://docs.payzucell.com.br/api/cell/swap-line-sim",
+  "hint": "change",
+  "localOnly": true,
+  "method": "post",
+  "path": "/v1/lines/{lineId}/sims/swaps",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "iccid": {
+     "type": "string",
+     "pattern": "^\\d{19,20}$",
+     "description": "ICCID do chip físico novo."
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 300,
+     "description": "Motivo registrado."
+    },
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do pedido para quem chama; volta como veio. Repetido com o mesmo corpo devolve o existente; com outro corpo responde 409 PZC004."
+    },
+    "security_code": {
+     "type": "string",
+     "pattern": "^\\d{6}$",
+     "description": "Código de segurança (action sim_swap), enviado ao e-mail da conta da empresa por POST /v1/lines/{lineId}/security/codes."
+    }
+   },
+   "required": [
+    "lineId",
+    "iccid",
+    "reason",
+    "external_id",
+    "security_code"
+   ]
+  }
+ },
+ {
+  "name": "portability_get",
+  "title": "Consultar a portabilidade de uma linha",
+  "description": "Consultar a portabilidade de uma linha. Doc: https://docs.payzucell.com.br/api/cell/get-line-portability",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/lines/{lineId}/portability",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    }
+   },
+   "required": [
+    "lineId"
+   ]
+  }
+ },
+ {
+  "name": "portability_request",
+  "title": "Pedir a portabilidade de um número",
+  "description": "Pedir a portabilidade de um número. Doc: https://docs.payzucell.com.br/api/cell/request-line-portability",
+  "hint": "change",
+  "method": "post",
+  "path": "/v1/lines/{lineId}/portabilities",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lineId": {
+     "type": "string",
+     "description": "ID da linha."
+    },
+    "ported_number": {
+     "type": "string",
+     "pattern": "^55[1-9]{2}\\d{8,9}$",
+     "description": "Número a trazer, com 55 e DDD."
+    },
+    "donor_carrier": {
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 40,
+     "description": "Operadora de origem."
+    },
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+     "description": "E-mail de contato da portabilidade."
+    },
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do pedido para quem chama; volta como veio. Repetido com o mesmo corpo devolve o existente; com outro corpo responde 409 PZC004."
+    },
+    "security_code": {
+     "type": "string",
+     "pattern": "^\\d{6}$",
+     "description": "Código de segurança (action port_in), enviado ao e-mail da conta da empresa por POST /v1/lines/{lineId}/security/codes."
+    }
+   },
+   "required": [
+    "lineId",
+    "ported_number",
+    "donor_carrier",
+    "external_id",
+    "security_code"
+   ]
+  }
+ },
+ {
+  "name": "portability_cancel",
+  "title": "Cancelar a portabilidade de uma linha",
+  "description": "Cancelar a portabilidade de uma linha. Doc: https://docs.payzucell.com.br/api/cell/cancel-line-portability",
+  "hint": "change",
+  "method": "post",
+  "path": "/v1/portabilities/{portabilityId}/cancellations",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "portabilityId": {
+     "type": "string",
+     "description": "ID da portabilidade, de GET /v1/lines/{lineId}/portability."
+    },
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do pedido para quem chama; volta como veio. Repetido com o mesmo corpo devolve o existente; com outro corpo responde 409 PZC004."
+    }
+   },
+   "required": [
+    "portabilityId",
+    "external_id"
+   ]
+  }
+ },
+ {
+  "name": "charges_list",
+  "title": "Listar as cobranças",
+  "description": "Listar as cobranças. Doc: https://docs.payzucell.com.br/api/cell/list-charges",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/charges",
+  "query": [
+   "cursor",
+   "limit",
+   "status",
+   "line_id",
+   "customer_id",
+   "sort_direction"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "pending",
+      "paid",
+      "expired",
+      "canceled"
+     ],
+     "description": "Situação da cobrança."
+    },
+    "line_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Filtra pela linha."
+    },
+    "customer_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Filtra pelo titular."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Ordem por created_at e id. Sem o parâmetro, vale desc, da mais nova para a mais antiga. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    }
+   }
+  }
+ },
+ {
+  "name": "charges_get",
+  "title": "Consultar uma cobrança",
+  "description": "Consultar uma cobrança. Doc: https://docs.payzucell.com.br/api/cell/get-charge",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/charges/{chargeId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "chargeId": {
+     "type": "string",
+     "description": "ID da cobrança."
+    }
+   },
+   "required": [
+    "chargeId"
+   ]
+  }
+ },
+ {
+  "name": "charges_pay",
+  "title": "Gerar o pagamento de uma cobrança",
+  "description": "Gerar o pagamento de uma cobrança. Doc: https://docs.payzucell.com.br/api/cell/reissue-charge",
+  "hint": "change",
+  "method": "post",
+  "path": "/v1/charges/{chargeId}/payments",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "chargeId": {
+     "type": "string",
+     "description": "ID da cobrança."
+    },
+    "channel": {
+     "type": "string",
+     "enum": [
+      "pix",
+      "balance"
+     ],
+     "default": "pix",
+     "description": "Meio de pagamento da cobrança. Com pix, a API gera o Pix da cobrança ou devolve o Pix ainda aberto. Com balance, o saldo da carteira da empresa no ambiente da chave paga na hora."
+    },
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do pedido para quem chama; volta como veio. Repetido com o mesmo corpo devolve o existente; com outro corpo responde 409 PZC004."
+    }
+   },
+   "required": [
+    "chargeId",
+    "external_id"
+   ]
+  }
+ },
+ {
+  "name": "payments_qr_code",
+  "title": "Baixar o QR code de um Pix",
+  "description": "Baixar o QR code de um Pix. Doc: https://docs.payzucell.com.br/api/cell/get-payment-qr-code",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/payments/{paymentId}/qrcode",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "paymentId": {
+     "type": "string",
+     "description": "ID do pagamento."
+    }
+   },
+   "required": [
+    "paymentId"
+   ]
+  }
+ },
+ {
+  "name": "charges_simulate_payment",
+  "title": "Simular o pagamento de uma cobrança",
+  "description": "Simular o pagamento de uma cobrança. Doc: https://docs.payzucell.com.br/api/cell/simulate-charge-payment",
+  "hint": "add",
+  "method": "post",
+  "path": "/v1/charges/{chargeId}/simulations",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "chargeId": {
+     "type": "string",
+     "description": "ID da cobrança."
+    }
+   },
+   "required": [
+    "chargeId"
+   ]
+  }
+ },
+ {
+  "name": "invoices_list",
+  "title": "Listar as faturas",
+  "description": "Listar as faturas. Doc: https://docs.payzucell.com.br/api/cell/list-invoices",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/invoices",
+  "query": [
+   "cursor",
+   "limit",
+   "sort_direction",
+   "reference_month",
+   "reference_month_from",
+   "reference_month_to",
+   "status"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Ordem por created_at e id. Sem o parâmetro, vale desc, da mais nova para a mais antiga. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    },
+    "reference_month": {
+     "type": "string",
+     "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+     "description": "Só a fatura deste mês, YYYY-MM."
+    },
+    "reference_month_from": {
+     "type": "string",
+     "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+     "description": "Faturas deste mês em diante, YYYY-MM."
+    },
+    "reference_month_to": {
+     "type": "string",
+     "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+     "description": "Faturas até este mês, YYYY-MM."
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "open",
+      "paid",
+      "unpaid"
+     ],
+     "description": "Situação da fatura pelas cobranças dela agora. Em open, alguma cobrança do total segue pendente. Em paid, todas estão pagas. Em unpaid, nenhuma segue pendente, e alguma expirou ou foi cancelada sem pagamento."
+    }
+   }
+  }
+ },
+ {
+  "name": "invoices_get",
+  "title": "Consultar uma fatura",
+  "description": "Consultar uma fatura. Doc: https://docs.payzucell.com.br/api/cell/get-invoice",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/invoices/{invoiceId}",
+  "query": [
+   "format"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "invoiceId": {
+     "type": "string",
+     "description": "ID da fatura."
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "json",
+      "pdf"
+     ],
+     "default": "json",
+     "description": "Formato da resposta. json devolve a fatura, e pdf, o arquivo dela."
+    }
+   },
+   "required": [
+    "invoiceId"
+   ]
+  }
+ },
+ {
+  "name": "invoices_lines",
+  "title": "Listar as linhas de uma fatura",
+  "description": "Listar as linhas de uma fatura. Doc: https://docs.payzucell.com.br/api/cell/list-invoice-lines",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/invoices/{invoiceId}/lines",
+  "query": [
+   "cursor",
+   "limit",
+   "sort_direction"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "invoiceId": {
+     "type": "string",
+     "description": "ID da fatura."
+    },
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Ordem por amount e line_id. Sem o parâmetro, vale desc, do maior valor para o menor. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    }
+   },
+   "required": [
+    "invoiceId"
+   ]
+  }
+ },
+ {
+  "name": "wallet_get",
+  "title": "Consultar o saldo da carteira",
+  "description": "Consultar o saldo da carteira. Doc: https://docs.payzucell.com.br/api/cell/get-wallet",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/wallet",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "wallet_entries",
+  "title": "Listar o extrato da carteira",
+  "description": "Listar o extrato da carteira. Doc: https://docs.payzucell.com.br/api/cell/list-wallet-entries",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/wallet/entries",
+  "query": [
+   "cursor",
+   "limit",
+   "sort_direction"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Ordem da lista. Sem o parâmetro, vale desc, do mais novo para o mais antigo. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    }
+   }
+  }
+ },
+ {
+  "name": "wallet_top_up",
+  "title": "Recarregar a carteira por Pix",
+  "description": "Recarregar a carteira por Pix. Doc: https://docs.payzucell.com.br/api/cell/create-wallet-top-up",
+  "hint": "add",
+  "method": "post",
+  "path": "/v1/wallet/topups",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "amount": {
+     "type": "string",
+     "pattern": "^(0|[1-9]\\d{0,9})\\.\\d{2}$",
+     "description": "Valor da recarga em reais, dentro de top_up_limits da carteira."
+    },
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do pedido para quem chama; volta como veio. Repetido com o mesmo corpo devolve o existente; com outro corpo responde 409 PZC004."
+    }
+   },
+   "required": [
+    "amount",
+    "external_id"
+   ]
+  }
+ },
+ {
+  "name": "wallet_simulate_top_up",
+  "title": "Simular o pagamento de uma recarga da carteira",
+  "description": "Simular o pagamento de uma recarga da carteira. Doc: https://docs.payzucell.com.br/api/cell/simulate-wallet-top-up-payment",
+  "hint": "add",
+  "method": "post",
+  "path": "/v1/wallet/topups/{topUpId}/simulations",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "topUpId": {
+     "type": "string",
+     "description": "ID da recarga."
+    }
+   },
+   "required": [
+    "topUpId"
+   ]
+  }
+ },
+ {
+  "name": "cost_centers_list",
+  "title": "Listar os centros de custo",
+  "description": "Listar os centros de custo. Doc: https://docs.payzucell.com.br/api/cell/list-cost-centers",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/costcenters",
+  "query": [
+   "cursor",
+   "limit",
+   "sort_direction"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Ordem por created_at e id. Sem o parâmetro, vale desc, do mais novo para o mais antigo. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    }
+   }
+  }
+ },
+ {
+  "name": "cost_centers_get",
+  "title": "Consultar um centro de custo",
+  "description": "Consultar um centro de custo. Doc: https://docs.payzucell.com.br/api/cell/get-cost-center",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/costcenters/{costCenterId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "costCenterId": {
+     "type": "string",
+     "description": "ID do centro de custo."
+    }
+   },
+   "required": [
+    "costCenterId"
+   ]
+  }
+ },
+ {
+  "name": "cost_centers_create",
+  "title": "Criar um centro de custo",
+  "description": "Criar um centro de custo. Doc: https://docs.payzucell.com.br/api/cell/create-cost-center",
+  "hint": "add",
+  "method": "post",
+  "path": "/v1/costcenters",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "description": "Nome do centro de custo, único entre os ativos do ambiente."
+    },
+    "code": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "minLength": 1,
+     "maxLength": 40,
+     "description": "Código contábil da empresa, único entre os ativos do ambiente; nulo sem código."
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ },
+ {
+  "name": "cost_centers_update",
+  "title": "Alterar um centro de custo",
+  "description": "Alterar um centro de custo. Doc: https://docs.payzucell.com.br/api/cell/update-cost-center",
+  "hint": "change",
+  "method": "patch",
+  "path": "/v1/costcenters/{costCenterId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "costCenterId": {
+     "type": "string",
+     "description": "ID do centro de custo."
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "description": "Nome do centro de custo, único entre os ativos do ambiente."
+    },
+    "code": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "minLength": 1,
+     "maxLength": 40,
+     "description": "Código contábil da empresa, único entre os ativos do ambiente; nulo sem código."
+    }
+   },
+   "required": [
+    "costCenterId"
+   ]
+  }
+ },
+ {
+  "name": "cost_centers_delete",
+  "title": "Remover um centro de custo",
+  "description": "Remover um centro de custo. Doc: https://docs.payzucell.com.br/api/cell/remove-cost-center",
+  "hint": "change",
+  "method": "delete",
+  "path": "/v1/costcenters/{costCenterId}",
+  "query": [
+   "replacement_cost_center_id"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "costCenterId": {
+     "type": "string",
+     "description": "ID do centro de custo."
+    },
+    "replacement_cost_center_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "ID do centro de custo que recebe as linhas."
+    }
+   },
+   "required": [
+    "costCenterId"
+   ]
+  }
+ },
+ {
+  "name": "cost_centers_assign_lines",
+  "title": "Trocar o centro de custo de várias linhas",
+  "description": "Trocar o centro de custo de várias linhas. Doc: https://docs.payzucell.com.br/api/cell/update-lines-cost-center",
+  "hint": "change",
+  "method": "post",
+  "path": "/v1/lines/costcenters/batches",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "cost_center_id": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "minLength": 1,
+     "description": "Centro de custo aplicado às linhas; nulo tira o centro de custo delas."
+    },
+    "items": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "object",
+      "properties": {
+       "line_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID da linha."
+       }
+      },
+      "required": [
+       "line_id"
+      ]
+     },
+     "description": "Linhas que recebem o centro de custo, sem repetir. A posição de cada uma volta nos resultados da tarefa."
+    },
+    "external_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64,
+     "description": "Identificador do lote para quem chama; volta como veio em external_id da tarefa. Repetido com o mesmo corpo devolve a mesma tarefa; com outro corpo responde 409 PZC004."
+    }
+   },
+   "required": [
+    "cost_center_id",
+    "items",
+    "external_id"
+   ]
+  }
+ },
+ {
+  "name": "line_groups_list",
+  "title": "Listar os grupos de linhas",
+  "description": "Listar os grupos de linhas. Doc: https://docs.payzucell.com.br/api/cell/list-line-groups",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/lines/groups",
+  "query": [
+   "cursor",
+   "limit",
+   "sort_direction"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Ordem por created_at e id. Sem o parâmetro, vale desc, do mais novo para o mais antigo. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    }
+   }
+  }
+ },
+ {
+  "name": "line_groups_get",
+  "title": "Consultar um grupo de linhas",
+  "description": "Consultar um grupo de linhas. Doc: https://docs.payzucell.com.br/api/cell/get-line-group",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/lines/groups/{groupId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "groupId": {
+     "type": "string",
+     "description": "ID do grupo de linhas."
+    }
+   },
+   "required": [
+    "groupId"
+   ]
+  }
+ },
+ {
+  "name": "line_groups_create",
+  "title": "Criar um grupo de linhas",
+  "description": "Criar um grupo de linhas. Doc: https://docs.payzucell.com.br/api/cell/create-line-group",
+  "hint": "add",
+  "method": "post",
+  "path": "/v1/lines/groups",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "description": "Nome do grupo, único entre os ativos do ambiente."
+    },
+    "color": {
+     "type": "string",
+     "enum": [
+      "cyan",
+      "red",
+      "purple",
+      "lime",
+      "yellow",
+      "pink"
+     ],
+     "default": "cyan",
+     "description": "Cor do grupo no painel."
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ },
+ {
+  "name": "line_groups_update",
+  "title": "Alterar um grupo de linhas",
+  "description": "Alterar um grupo de linhas. Doc: https://docs.payzucell.com.br/api/cell/update-line-group",
+  "hint": "change",
+  "method": "patch",
+  "path": "/v1/lines/groups/{groupId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "groupId": {
+     "type": "string",
+     "description": "ID do grupo de linhas."
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "description": "Nome do grupo, único entre os ativos do ambiente."
+    },
+    "color": {
+     "type": "string",
+     "enum": [
+      "cyan",
+      "red",
+      "purple",
+      "lime",
+      "yellow",
+      "pink"
+     ],
+     "description": "Cor do grupo no painel."
+    }
+   },
+   "required": [
+    "groupId"
+   ]
+  }
+ },
+ {
+  "name": "line_groups_delete",
+  "title": "Remover um grupo de linhas",
+  "description": "Remover um grupo de linhas. Doc: https://docs.payzucell.com.br/api/cell/remove-line-group",
+  "hint": "change",
+  "method": "delete",
+  "path": "/v1/lines/groups/{groupId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "groupId": {
+     "type": "string",
+     "description": "ID do grupo de linhas."
+    }
+   },
+   "required": [
+    "groupId"
+   ]
+  }
+ },
+ {
+  "name": "tasks_get",
+  "title": "Consultar uma tarefa",
+  "description": "Consultar uma tarefa. Doc: https://docs.payzucell.com.br/api/cell/get-task",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/tasks/{taskId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "taskId": {
+     "type": "string",
+     "description": "ID da tarefa."
+    }
+   },
+   "required": [
+    "taskId"
+   ]
+  }
+ },
+ {
+  "name": "tasks_results",
+  "title": "Listar os resultados de uma tarefa",
+  "description": "Listar os resultados de uma tarefa. Doc: https://docs.payzucell.com.br/api/cell/list-task-results",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/tasks/{taskId}/results",
+  "query": [
+   "cursor",
+   "limit",
+   "status",
+   "sort_direction"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "taskId": {
+     "type": "string",
+     "description": "ID da tarefa."
+    },
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 50,
+     "minimum": 1,
+     "maximum": 200,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "status": {
+     "type": "string",
+     "description": "Filtra pela situação do item; várias separadas por vírgula, como failed,interrupted."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Ordem por position. Sem o parâmetro, vale desc, do último item enviado para o primeiro. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    }
+   },
+   "required": [
+    "taskId"
+   ]
+  }
+ },
+ {
+  "name": "webhooks_list",
+  "title": "Listar os webhooks",
+  "description": "Listar os webhooks. Doc: https://docs.payzucell.com.br/api/cell/list-webhooks",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/webhooks",
+  "query": [
+   "active"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "active": {
+     "type": "string",
+     "enum": [
+      "true",
+      "false"
+     ],
+     "description": "Filtra pelos ativos (true) ou pausados (false)."
+    }
+   }
+  }
+ },
+ {
+  "name": "webhooks_get",
+  "title": "Consultar um webhook",
+  "description": "Consultar um webhook. Doc: https://docs.payzucell.com.br/api/cell/get-webhook",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/webhooks/{webhookId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "webhookId": {
+     "type": "string",
+     "description": "ID do webhook."
+    }
+   },
+   "required": [
+    "webhookId"
+   ]
+  }
+ },
+ {
+  "name": "webhooks_create",
+  "title": "Criar um webhook",
+  "description": "Criar um webhook. Doc: https://docs.payzucell.com.br/api/cell/create-webhook",
+  "hint": "add",
+  "method": "post",
+  "path": "/v1/webhooks",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": "string",
+     "maxLength": 2048,
+     "format": "uri",
+     "description": "Endereço https público que recebe as entregas, sem usuário e senha, sem IPv6 e fora dos domínios da PayzuCell."
+    },
+    "events": {
+     "type": "array",
+     "default": [],
+     "maxItems": 18,
+     "items": {
+      "type": "string",
+      "enum": [
+       "line.activated",
+       "line.activation_failed",
+       "line.esim_ready",
+       "line.blocked",
+       "line.unblocked",
+       "line.canceled",
+       "line.reactivated",
+       "line.grace",
+       "line.plan_changed",
+       "line.sim_swapped",
+       "line.data_balance_low",
+       "port_in.changed",
+       "charge.created",
+       "charge.paid",
+       "charge.expired",
+       "topup.completed",
+       "task.succeeded",
+       "task.failed"
+      ]
+     },
+     "description": "Eventos assinados; lista vazia assina todos."
+    },
+    "active": {
+     "type": "boolean",
+     "default": true,
+     "description": "Indica se o webhook já começa recebendo entregas."
+    }
+   },
+   "required": [
+    "url"
+   ]
+  }
+ },
+ {
+  "name": "webhooks_update",
+  "title": "Alterar um webhook",
+  "description": "Alterar um webhook. Doc: https://docs.payzucell.com.br/api/cell/update-webhook",
+  "hint": "change",
+  "method": "patch",
+  "path": "/v1/webhooks/{webhookId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "webhookId": {
+     "type": "string",
+     "description": "ID do webhook."
+    },
+    "url": {
+     "type": "string",
+     "maxLength": 2048,
+     "format": "uri",
+     "description": "Endereço https público que recebe as entregas, sem usuário e senha, sem IPv6 e fora dos domínios da PayzuCell."
+    },
+    "active": {
+     "type": "boolean",
+     "description": "Pausa (false) ou retoma (true) as entregas."
+    },
+    "events": {
+     "type": "array",
+     "maxItems": 18,
+     "items": {
+      "type": "string",
+      "enum": [
+       "line.activated",
+       "line.activation_failed",
+       "line.esim_ready",
+       "line.blocked",
+       "line.unblocked",
+       "line.canceled",
+       "line.reactivated",
+       "line.grace",
+       "line.plan_changed",
+       "line.sim_swapped",
+       "line.data_balance_low",
+       "port_in.changed",
+       "charge.created",
+       "charge.paid",
+       "charge.expired",
+       "topup.completed",
+       "task.succeeded",
+       "task.failed"
+      ]
+     },
+     "description": "Eventos assinados; lista vazia assina todos."
+    }
+   },
+   "required": [
+    "webhookId"
+   ]
+  }
+ },
+ {
+  "name": "webhooks_delete",
+  "title": "Remover um webhook",
+  "description": "Remover um webhook. Doc: https://docs.payzucell.com.br/api/cell/remove-webhook",
+  "hint": "change",
+  "method": "delete",
+  "path": "/v1/webhooks/{webhookId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "webhookId": {
+     "type": "string",
+     "description": "ID do webhook."
+    }
+   },
+   "required": [
+    "webhookId"
+   ]
+  }
+ },
+ {
+  "name": "webhook_deliveries_list",
+  "title": "Listar as entregas",
+  "description": "Listar as entregas. Doc: https://docs.payzucell.com.br/api/cell/list-deliveries",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/webhooks/deliveries",
+  "query": [
+   "cursor",
+   "limit",
+   "status",
+   "event_type",
+   "created_at_from",
+   "created_at_to",
+   "sort_direction",
+   "webhook_id"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "pending",
+      "retrying",
+      "delivered",
+      "failed"
+     ],
+     "description": "Filtra pela situação."
+    },
+    "event_type": {
+     "type": "string",
+     "enum": [
+      "line.activated",
+      "line.activation_failed",
+      "line.esim_ready",
+      "line.blocked",
+      "line.unblocked",
+      "line.canceled",
+      "line.reactivated",
+      "line.grace",
+      "line.plan_changed",
+      "line.sim_swapped",
+      "line.data_balance_low",
+      "port_in.changed",
+      "charge.created",
+      "charge.paid",
+      "charge.expired",
+      "topup.completed",
+      "task.succeeded",
+      "task.failed"
+     ],
+     "description": "Filtra pelo tipo do evento."
+    },
+    "created_at_from": {
+     "type": "string",
+     "format": "date-time",
+     "description": "Criadas a partir deste instante, inclusive."
+    },
+    "created_at_to": {
+     "type": "string",
+     "format": "date-time",
+     "description": "Criadas até este instante, inclusive."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "desc",
+      "asc"
+     ],
+     "description": "Ordem por created_at e id. Sem o parâmetro, vale desc. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    },
+    "webhook_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Filtra pelo webhook."
+    }
+   }
+  }
+ },
+ {
+  "name": "webhook_deliveries_get",
+  "title": "Consultar uma entrega",
+  "description": "Consultar uma entrega. Doc: https://docs.payzucell.com.br/api/cell/get-delivery",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/webhooks/deliveries/{deliveryId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "deliveryId": {
+     "type": "string",
+     "description": "ID da entrega."
+    }
+   },
+   "required": [
+    "deliveryId"
+   ]
+  }
+ },
+ {
+  "name": "webhook_deliveries_resend",
+  "title": "Reenviar uma entrega",
+  "description": "Reenviar uma entrega. Doc: https://docs.payzucell.com.br/api/cell/resend-delivery",
+  "hint": "add",
+  "method": "post",
+  "path": "/v1/webhooks/deliveries/{deliveryId}/attempts",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "deliveryId": {
+     "type": "string",
+     "description": "ID da entrega."
+    }
+   },
+   "required": [
+    "deliveryId"
+   ]
+  }
+ },
+ {
+  "name": "webhook_attempts_list",
+  "title": "Listar as tentativas",
+  "description": "Listar as tentativas. Doc: https://docs.payzucell.com.br/api/cell/list-attempts",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/webhooks/deliveries/attempts",
+  "query": [
+   "cursor",
+   "limit",
+   "status",
+   "trigger",
+   "response_status",
+   "created_at_from",
+   "created_at_to",
+   "sort_direction",
+   "webhook_id",
+   "delivery_id"
+  ],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "cursor": {
+     "type": "string",
+     "description": "Cursor devolvido em next_cursor da página anterior; omitido na primeira página."
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Quantidade máxima de itens por página."
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "pending",
+      "succeeded",
+      "failed"
+     ],
+     "description": "Filtra pela situação."
+    },
+    "trigger": {
+     "type": "string",
+     "enum": [
+      "automatic",
+      "manual"
+     ],
+     "description": "Filtra pela origem."
+    },
+    "response_status": {
+     "type": "integer",
+     "minimum": 100,
+     "maximum": 599,
+     "description": "Filtra pelo código HTTP da resposta."
+    },
+    "created_at_from": {
+     "type": "string",
+     "format": "date-time",
+     "description": "Criadas a partir deste instante, inclusive."
+    },
+    "created_at_to": {
+     "type": "string",
+     "format": "date-time",
+     "description": "Criadas até este instante, inclusive."
+    },
+    "sort_direction": {
+     "type": "string",
+     "enum": [
+      "desc",
+      "asc"
+     ],
+     "description": "Ordem por created_at e id. Sem o parâmetro, vale desc. Com cursor, vale a ordem dele. Outra ordem responde 400 com PZC001."
+    },
+    "webhook_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Filtra pelo webhook."
+    },
+    "delivery_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Filtra pela entrega."
+    }
+   }
+  }
+ },
+ {
+  "name": "webhook_attempts_get",
+  "title": "Consultar uma tentativa",
+  "description": "Consultar uma tentativa. Doc: https://docs.payzucell.com.br/api/cell/get-attempt",
+  "hint": "read",
+  "method": "get",
+  "path": "/v1/webhooks/deliveries/attempts/{attemptId}",
+  "query": [],
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "attemptId": {
+     "type": "string",
+     "description": "ID da tentativa."
+    }
+   },
+   "required": [
+    "attemptId"
+   ]
+  }
+ }
+]
