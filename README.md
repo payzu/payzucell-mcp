@@ -4,6 +4,8 @@ MCP server for the [PayzuCell](https://docs.payzucell.com.br/docs/cell/sobre) AP
 
 It covers every operation of the public contract that acts on your company.
 
+AI agents: read [AGENTS.md](AGENTS.md).
+
 ## Hosted server (no install)
 
 ```
