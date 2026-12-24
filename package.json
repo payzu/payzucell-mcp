@@ -1,6 +1,6 @@
 {
   "name": "payzucell-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "MCP server for the PayzuCell API: mobile lines, plans, SIMs and eSIMs, charges, invoices, wallet and webhooks.",
   "type": "module",
   "bin": {
@@ -41,9 +41,5 @@
     "@types/node": "^24.10.1",
     "esbuild": "^0.28.0",
     "typescript": "^5.6.3"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/payzu/payzucell-mcp.git"
   }
 }

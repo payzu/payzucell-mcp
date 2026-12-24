@@ -121,6 +121,7 @@ The hosted server does not hand a line over to someone else: downloading an eSIM
 ## Links
 
 - Documentation: https://docs.payzucell.com.br
+- MCP guide: https://docs.payzucell.com.br/docs/cell/mcp
 - OpenAPI: https://docs.payzucell.com.br/openapi/cell.json
 
 ## Support

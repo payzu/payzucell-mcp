@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- **Added** the MCP guide to the README links. No change in the tools.
+
 ## 0.2.0
 
 - **Added** `lines_security_code`. Downloading an eSIM, swapping the SIM and requesting a portability now need `security_code`, sent to the e-mail of your company.
